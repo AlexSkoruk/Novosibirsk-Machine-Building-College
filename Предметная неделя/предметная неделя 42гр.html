@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практическое занятие. Тестирование программных продуктов</title>
+<style>
+  :root{
+    --bg:#f6f7fb;
+    --card:#ffffff;
+    --ink:#1f2430;
+    --muted:#5b6472;
+    --line:#e3e6ee;
+    --accent:#2f6fed;
+    --accent-soft:#eaf1ff;
+    --ok:#1a8f4c;
+    --warn:#c9760a;
+    --danger:#c0392b;
+    --radius:12px;
+    --shadow:0 2px 10px rgba(20,30,60,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.6;
+    font-size:16px;
+  }
+  .wrap{
+    max-width:1000px;
+    margin:0 auto;
+    padding:32px 20px 80px;
+  }
+  header.doc{
+    background:linear-gradient(135deg,#2f6fed 0%,#4f8cff 100%);
+    color:#fff;
+    border-radius:var(--radius);
+    padding:34px 30px;
+    box-shadow:var(--shadow);
+    margin-bottom:26px;
+  }
+  header.doc h1{
+    margin:0 0 8px;
+    font-size:28px;
+    line-height:1.25;
+    font-weight:700;
+  }
+  header.doc .sub{
+    margin:0;
+    opacity:.92;
+    font-size:15px;
+  }
+  header.doc .meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:18px;
+  }
+  header.doc .meta span{
+    background:rgba(255,255,255,.18);
+    border:1px solid rgba(255,255,255,.3);
+    padding:5px 12px;
+    border-radius:999px;
+    font-size:13px;
+  }
+
+  nav.toc{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px 22px;
+    box-shadow:var(--shadow);
+    margin-bottom:26px;
+  }
+  nav.toc h2{
+    margin:0 0 12px;
+    font-size:16px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    color:var(--muted);
+  }
+  nav.toc ol{
+    margin:0;
+    padding-left:20px;
+    columns:2;
+    column-gap:36px;
+  }
+  nav.toc li{margin:4px 0}
+  nav.toc a{
+    color:var(--accent);
+    text-decoration:none;
+  }
+  nav.toc a:hover{text-decoration:underline}
+
+  section{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:26px 28px;
+    box-shadow:var(--shadow);
+    margin-bottom:22px;
+  }
+  section h2{
+    margin:0 0 14px;
+    font-size:21px;
+    color:var(--ink);
+    padding-bottom:10px;
+    border-bottom:2px solid var(--accent-soft);
+  }
+  section h2 .num{
+    display:inline-block;
+    background:var(--accent);
+    color:#fff;
+    width:30px;height:30px;
+    line-height:30px;
+    text-align:center;
+    border-radius:8px;
+    font-size:15px;
+    margin-right:10px;
+    vertical-align:middle;
+  }
+  section h3{
+    margin:22px 0 10px;
+    font-size:17px;
+    color:var(--accent);
+  }
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 14px; padding-left:22px}
+  li{margin:5px 0}
+
+  .req{
+    border-left:4px solid var(--accent);
+    background:var(--accent-soft);
+    padding:10px 14px;
+    border-radius:0 8px 8px 0;
+    margin:8px 0;
+  }
+  .req strong{color:var(--accent)}
+  .note{
+    border-left:4px solid var(--warn);
+    background:#fff6e9;
+    padding:10px 14px;
+    border-radius:0 8px 8px 0;
+    margin:14px 0;
+    font-size:15px;
+  }
+  .warning{
+    border-left:4px solid var(--danger);
+    background:#fdecea;
+    padding:10px 14px;
+    border-radius:0 8px 8px 0;
+    margin:14px 0;
+    font-size:15px;
+  }
+  .ok{
+    border-left:4px solid var(--ok);
+    background:#e9f7ef;
+    padding:10px 14px;
+    border-radius:0 8px 8px 0;
+    margin:14px 0;
+    font-size:15px;
+  }
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    margin:12px 0 18px;
+    font-size:14.5px;
+    overflow:hidden;
+    border-radius:8px;
+    box-shadow:0 0 0 1px var(--line);
+  }
+  thead th{
+    background:var(--accent);
+    color:#fff;
+    text-align:left;
+    padding:10px 12px;
+    font-weight:600;
+    font-size:13.5px;
+    letter-spacing:.02em;
+  }
+  tbody td{
+    padding:9px 12px;
+    border-top:1px solid var(--line);
+    vertical-align:top;
+  }
+  tbody tr:nth-child(even){background:#fafbff}
+  tbody tr:hover{background:#f1f6ff}
+  code, .mono{
+    font-family: "Consolas","Courier New",monospace;
+    background:#eef1f8;
+    padding:1px 6px;
+    border-radius:5px;
+    font-size:13.5px;
+  }
+  pre{
+    background:#1e2430;
+    color:#e8ecf5;
+    padding:14px 16px;
+    border-radius:10px;
+    overflow:auto;
+    font-size:13.5px;
+    line-height:1.5;
+  }
+  pre code{background:none;padding:0;color:inherit;font-size:inherit}
+
+  .badge{
+    display:inline-block;
+    padding:2px 9px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:.02em;
+  }
+  .b-pass{background:#e9f7ef;color:var(--ok)}
+  .b-fail{background:#fdecea;color:var(--danger)}
+  .b-block{background:#eef1f8;color:var(--muted)}
+
+  .sev-critical{color:var(--danger);font-weight:600}
+  .sev-high{color:#d35400;font-weight:600}
+  .sev-mid{color:var(--warn);font-weight:600}
+  .sev-low{color:var(--muted);font-weight:600}
+
+  .steps{counter-reset:step; list-style:none; padding-left:0}
+  .steps > li{
+    counter-increment:step;
+    position:relative;
+    padding:10px 14px 10px 52px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    margin:10px 0;
+    background:#fff;
+  }
+  .steps > li::before{
+    content:counter(step);
+    position:absolute;
+    left:12px;top:50%;
+    transform:translateY(-50%);
+    width:28px;height:28px;
+    background:var(--accent-soft);
+    color:var(--accent);
+    border-radius:50%;
+    text-align:center;
+    line-height:28px;
+    font-weight:700;
+    font-size:14px;
+  }
+
+  .grid2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+  @media (max-width:760px){
+    .grid2{grid-template-columns:1fr}
+    nav.toc ol{columns:1}
+    section{padding:20px 18px}
+    header.doc{padding:24px 20px}
+    header.doc h1{font-size:22px}
+  }
+  @media print{
+    body{background:#fff;font-size:12.5px}
+    .wrap{max-width:none;padding:0}
+    section, nav.toc, header.doc{box-shadow:none;border:none}
+    header.doc{background:#2f6fed !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    section{page-break-inside:avoid;border:1px solid #ddd}
+    nav.toc{display:none}
+  }
+  footer{
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+    margin-top:30px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="doc">
+    <h1>Практическое занятие.<br>Тестирование программных продуктов</h1>
+    <p class="sub">Приложение: «Менеджер личных задач и напоминаний»</p>
+    <div class="meta">
+      <span>Метод: «чёрный ящик»</span>
+      <span>Не менее 15 тест-кейсов</span>
+      <span>Отчёт о дефектах</span>
+      <span>FR-1 … FR-11</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <h2>Содержание</h2>
+    <ol>
+      <li><a href="#s1">Актуальность</a></li>
+      <li><a href="#s2">Проблема</a></li>
+      <li><a href="#s3">Техническое задание</a></li>
+      <li><a href="#s4">Нефункциональные требования</a></li>
+      <li><a href="#s5">Установка и запуск</a></li>
+      <li><a href="#s6">Структура проекта</a></li>
+      <li><a href="#s7">Цель работы</a></li>
+      <li><a href="#s8">Порядок выполнения</a></li>
+      <li><a href="#s9">Шаблон тест-кейса</a></li>
+      <li><a href="#s10">Шаблон отчёта о дефектах</a></li>
+      <li><a href="#s11">Классификация</a></li>
+    </ol>
+  </nav>
+
+  <section id="s1">
+    <h2><span class="num">1</span>Актуальность</h2>
+    <p>В современном мире разработка программного обеспечения стала одной из самых востребованных
+    и быстрорастущих сфер деятельности. Потребность в разработчиках и специалистах по тестированию
+    продолжает расти: компании всех масштабов — от небольших стартапов до крупных корпораций —
+    нуждаются в качественных программных продуктах. Количество программных решений увеличивается,
+    а требования к их надёжности, безопасности и удобству становятся всё выше.</p>
+    <p>Однако создание программы — это лишь половина дела. Не менее важным этапом является
+    <strong>тестирование</strong>, которое позволяет выявить дефекты до того, как они попадут к пользователю.
+    Ошибки в программном обеспечении могут привести к финансовым потерям, утечке данных, сбоям
+    в работе критических систем и даже к угрозе жизни людей. Именно поэтому специалисты по
+    тестированию (QA-инженеры) сегодня очень востребованы на рынке труда. Они не только находят
+    дефекты, но и помогают улучшать качество продукта на всех этапах его жизненного цикла.</p>
+    <p>Особую ценность приобретает умение тестировать приложения методом <strong>«чёрного ящика»</strong> —
+    без доступа к исходному коду, только через интерфейс пользователя. Это приближает задачу
+    к реальной ситуации, когда тестировщик получает готовый продукт и должен оценить его поведение,
+    выявить дефекты и классифицировать их.</p>
+  </section>
+
+  <section id="s2">
+    <h2><span class="num">2</span>Проблема</h2>
+    <p>В ходе эксплуатации программных продуктов пользователи и специалисты по сопровождению
+    часто сталкиваются с ситуацией, когда приложение работает «не так, как ожидалось», но причина
+    неясна. Особенно сложно обнаружить дефекты, когда исходный код недоступен, а поведение
+    программы зависит от множества факторов: введённых данных, последовательности действий,
+    состояния системы.</p>
+    <p>Проблема заключается в том, что даже простые на первый взгляд приложения могут содержать
+    скрытые дефекты, которые проявляются только при определённых условиях. Некоторые ошибки
+    видны сразу, другие скрыты. Без систематического подхода к тестированию такие дефекты остаются
+    незамеченными до тех пор, пока не приведут к реальным проблемам: потере данных, неверным
+    расчётам, сбоям в работе.</p>
+    <div class="note">
+      Кроме того, начинающие специалисты часто не владеют методикой составления тест-кейсов
+      и классификации дефектов. Они проверяют только «очевидные» сценарии и пропускают граничные
+      значения, некорректный ввод, взаимодействие между функциями. В результате отчёт о тестировании
+      получается неполным, а дефекты остаются невыявленными.
+    </div>
+  </section>
+
+  <section id="s3">
+    <h2><span class="num">3</span>Техническое задание на приложение</h2>
+    <p>Приложение предназначено для ведения списка личных задач и напоминаний. Пользователь
+    может добавлять задачи, редактировать их, отмечать выполненными или невыполненными,
+    устанавливать приоритет и дату напоминания, фильтровать задачи по статусу и приоритету.
+    Данные сохраняются между запусками.</p>
+
+    <h3>Функциональные требования</h3>
+
+    <div class="req"><strong>FR-1. Добавление задачи.</strong> Пользователь вводит:
+      <ul>
+        <li>название задачи (обязательное, непустое);</li>
+        <li>описание (необязательное);</li>
+        <li>приоритет (высокий, средний, низкий);</li>
+        <li>дату напоминания (формат <code>ДД.ММ.ГГГГ</code>, необязательное);</li>
+        <li>категорию (выбор из списка: Работа, Личное, Учёба, Дом).</li>
+      </ul>
+    </div>
+
+    <div class="req"><strong>FR-2. Просмотр списка задач.</strong> Все задачи отображаются в таблице
+    с колонками: название, описание, категория, приоритет, дата напоминания, статус (выполнена / не выполнена).</div>
+
+    <div class="req"><strong>FR-3. Редактирование задачи.</strong> Пользователь может изменить любое
+    поле выбранной задачи.</div>
+
+    <div class="req"><strong>FR-4. Отметка задачи как выполненной и невыполненной.</strong> Пользователь
+    может отметить задачу выполненной или вернуть её в статус «Невыполнена». Статус отображается
+    в таблице и сохраняется между запусками.</div>
+
+    <div class="req"><strong>FR-5. Удаление задачи.</strong> Пользователь может удалить выбранную
+    задачу с подтверждением.</div>
+
+    <div class="req"><strong>FR-6. Поиск задач.</strong> Поиск по названию задачи (частичное совпадение,
+    без учёта регистра).</div>
+
+    <div class="req"><strong>FR-7. Фильтрация задач.</strong> Фильтр по категории, по приоритету
+    и по статусу (выполненные / невыполненные).</div>
+
+    <div class="req"><strong>FR-8. Сортировка задач.</strong> Сортировка по названию, по приоритету,
+    по дате напоминания.</div>
+
+    <div class="req"><strong>FR-9. Подсчёт статистики.</strong> Отображение:
+      <ul>
+        <li>общего количества задач;</li>
+        <li>количества выполненных задач;</li>
+        <li>количества невыполненных задач;</li>
+        <li>количества задач с высоким приоритетом.</li>
+      </ul>
+    </div>
+
+    <div class="req"><strong>FR-10. Экспорт задач в CSV.</strong> Сохранение всех задач в файл CSV.</div>
+
+    <div class="req"><strong>FR-11. Сохранение и загрузка.</strong> Данные автоматически сохраняются
+    в JSON-файл и загружаются при запуске.</div>
+  </section>
+
+  <section id="s4">
+    <h2><span class="num">4</span>Нефункциональные требования</h2>
+    <ul>
+      <li><strong>NFR-1.</strong> Интерфейс на русском языке.</li>
+      <li><strong>NFR-2.</strong> Время отклика на действия пользователя — не более 1 секунды.</li>
+      <li><strong>NFR-3.</strong> Корректная обработка некорректного ввода.</li>
+      <li><strong>NFR-4.</strong> Данные не должны теряться при перезапуске.</li>
+    </ul>
+  </section>
+
+  <section id="s5">
+    <h2><span class="num">5</span>Установка и запуск</h2>
+    <ol class="steps">
+      <li>Перейдите в удалённый репозиторий.</li>
+      <li>Скопируйте проект в локальную папку.</li>
+      <li>Запустите исполняемый файл <code>tasks_manager.exe</code>.</li>
+      <li>Убедитесь, что приложение открылось и отображает тестовые данные.</li>
+    </ol>
+    <div class="warning">
+      <strong>Важно:</strong> приложение предоставляется в виде исполняемого файла (<code>.exe</code>).
+      Исходный код недоступен. Работа ведётся только методом «чёрного ящика» — вы взаимодействуете
+      с интерфейсом и наблюдаете за результатами, не заглядывая в код.
+    </div>
+  </section>
+
+  <section id="s6">
+    <h2><span class="num">6</span>Структура проекта</h2>
+<pre><code>tasks_manager/
+│
+├── tasks.exe            исполняемый файл приложения
+├── data/
+│   └── tasks.json       файл с задачами
+└── README.md            краткое описание</code></pre>
+  </section>
+
+  <section id="s7">
+    <h2><span class="num">7</span>Цель работы</h2>
+    <p>Провести тестирование приложения «Менеджер личных задач и напоминаний», выявить дефекты,
+    классифицировать их и оформить отчёт.</p>
+  </section>
+
+  <section id="s8">
+    <h2><span class="num">8</span>Порядок выполнения</h2>
+
+    <h3>Шаг 1. Установка и запуск</h3>
+    <p>Запустите <code>tasks.exe</code>. Убедитесь, что приложение открылось и отображает тестовые
+    данные (несколько задач).</p>
+
+    <h3>Шаг 2. Изучение ТЗ и интерфейса</h3>
+    <ol>
+      <li>Прочитайте ТЗ.</li>
+      <li>Изучите структуру проекта.</li>
+      <li>Не читайте код и не исправляйте его — работа ведётся методом «чёрного ящика».</li>
+      <li>Познакомьтесь с интерфейсом: поля ввода, выпадающие списки, кнопки, таблица задач, панель фильтров.</li>
+    </ol>
+    <p><strong>Что нужно заметить:</strong></p>
+    <ul>
+      <li>какие поля доступны при добавлении задачи;</li>
+      <li>какие кнопки есть на главном экране;</li>
+      <li>как отображается список задач;</li>
+      <li>какие фильтры и сортировки доступны.</li>
+    </ul>
+
+    <h3>Шаг 3. Составление тест-кейсов</h3>
+    <p>Составьте не менее <strong>15 тест-кейсов</strong>, покрывающих все функциональные требования
+    (FR-1 – FR-11). Используйте шаблон из раздела 9.</p>
+
+    <h3>Шаг 4. Выполнение тестов</h3>
+    <ol>
+      <li>Прогоните каждый тест-кейс.</li>
+      <li>Зафиксируйте фактический результат.</li>
+      <li>Отметьте статус: <span class="badge b-pass">Pass</span> (совпало) или
+          <span class="badge b-fail">Fail</span> (не совпало).</li>
+      <li>Для каждого <span class="badge b-fail">Fail</span> зафиксируйте шаги воспроизведения.</li>
+    </ol>
+
+    <h3>Шаг 5. Оформление отчёта о дефектах</h3>
+    <p>Для каждого обнаруженного дефекта заполните таблицу из раздела 10.</p>
+  </section>
+
+  <section id="s9">
+    <h2><span class="num">9</span>Шаблон тест-кейса</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Проверяемая функция</th>
+          <th>Входные данные</th>
+          <th>Ожидаемый результат</th>
+          <th>Фактический результат</th>
+          <th>Статус</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>TC-01</td>
+          <td>Добавление задачи</td>
+          <td>Все поля заполнены корректно</td>
+          <td>Задача добавлена в таблицу</td>
+          <td></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td>TC-02</td>
+          <td>Поиск</td>
+          <td>Запрос: «молоко»</td>
+          <td>Найдена задача «Купить молоко»</td>
+          <td></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td>TC-03</td>
+          <td>…</td>
+          <td>…</td>
+          <td>…</td>
+          <td></td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Рекомендации по составлению тест-кейсов</h3>
+    <ul>
+      <li>Проверяйте граничные значения (пустые строки, неверные даты).</li>
+      <li>Проверяйте все кнопки, фильтры и сортировки.</li>
+      <li>Проверяйте сохранение данных между перезапусками.</li>
+      <li>Проверяйте отметку задачи как выполненной и невыполненной.</li>
+      <li>Проверяйте редактирование задачи.</li>
+    </ul>
+  </section>
+
+  <section id="s10">
+    <h2><span class="num">10</span>Шаблон отчёта о дефектах</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Связанный TC</th>
+          <th>Описание дефекта</th>
+          <th>Шаги воспроизведения</th>
+          <th>Серьёзность</th>
+          <th>Тип</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>BUG-01</td>
+          <td>TC-05</td>
+          <td>Дубликаты задач</td>
+          <td>1. Добавить «Купить молоко».<br>2. Добавить «Купить молоко» снова</td>
+          <td>Высокая</td>
+          <td>Логическая</td>
+        </tr>
+        <tr>
+          <td>BUG-02</td>
+          <td>…</td>
+          <td>…</td>
+          <td>…</td>
+          <td>…</td>
+          <td>…</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="s11">
+    <h2><span class="num">11</span>Классификация дефектов</h2>
+
+    <div class="grid2">
+      <div>
+        <h3>По серьёзности</h3>
+        <ul>
+          <li><span class="sev-critical">Критическая</span> — программа падает или теряет данные.</li>
+          <li><span class="sev-high">Высокая</span> — функция работает неверно, но программа не падает.</li>
+          <li><span class="sev-mid">Средняя</span> — функция работает, но с отклонениями.</li>
+          <li><span class="sev-low">Низкая</span> — косметические дефекты.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>По типу</h3>
+        <ul>
+          <li><strong>Логическая</strong> — ошибка в расчётах или алгоритме.</li>
+          <li><strong>Интерфейсная</strong> — ошибка в GUI.</li>
+          <li><strong>Хранения</strong> — ошибка сохранения/загрузки.</li>
+          <li><strong>Защиты</strong> — уязвимость.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ok">
+      <strong>Итог работы:</strong> заполненные таблицы тест-кейсов (не менее 15),
+      отчёт о дефектах с шагами воспроизведения и классификацией, вывод о качестве приложения
+      и соответствии требованиям ТЗ.
+    </div>
+  </section>
+
+  <footer>
+    Практическое занятие «Тестирование программных продуктов» · метод «чёрного ящика»
+  </footer>
+
+</div>
+</body>
+</html>
